@@ -1,20 +1,49 @@
 version: 2
+
 updates:
-  # Monitor npm dependencies (Angular, Firebase, RxJS, etc.)
+  # npm — covers Angular, Firebase, RxJS, Playwright, and all dev tools
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "Asia/Kolkata"
+    # Group all non-breaking (minor + patch) updates into one PR per week
+    # so you don't get flooded with individual dependency PRs.
+    groups:
+      non-breaking:
+        update-types:
+          - "minor"
+          - "patch"
+    # Keep major version bumps separate so they get individual review
     open-pull-requests-limit: 10
     labels:
-      - "security"
       - "dependencies"
+      - "security"
+    # Auto-assign reviewer to major-version PRs that need manual check
+    reviewers:
+      - "Sumitjaiswal4839"
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(dev-deps)"
+      include: "scope"
+    # Ignore transitive-only patch bumps that rarely affect security
+    ignore:
+      - dependency-name: "zone.js"
+        update-types: ["version-update:semver-patch"]
 
-  # Monitor GitHub Actions workflows for security updates
+  # GitHub Actions — keeps action versions pinned to their latest SHA tags
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "Asia/Kolkata"
     labels:
       - "ci-cd"
       - "dependencies"
+    commit-message:
+      prefix: "chore(actions)"
+      include: "scope"

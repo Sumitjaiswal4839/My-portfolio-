@@ -3,9 +3,9 @@ import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { MatrixBgComponent } from './components/matrix-bg/matrix-bg.component';
-import { BottomBarComponent } from './components/bottom-bar/bottom-bar.component';
 import { BottomInfoComponent } from './components/bottom-info/bottom-info.component';
 import { SecretTerminalComponent } from './components/secret-terminal/secret-terminal.component';
+import { FooterComponent } from './components/footer/footer.component';
 import { ThemeService } from './services/theme.service';
 
 import { DataService } from './services/data.service';
@@ -16,7 +16,8 @@ import { DataService } from './services/data.service';
  * Features:
  * - Matrix background animation
  * - Navigation bar
- * - Bottom bar
+ * - Footer with live security posture widget
+ * - Bottom mobile dock
  * - Secret terminal (press ` 3 times to open)
  * - Theme service initialization
  */
@@ -27,7 +28,7 @@ import { DataService } from './services/data.service';
     RouterOutlet,
     NavbarComponent,
     MatrixBgComponent,
-    BottomBarComponent,
+    FooterComponent,
     BottomInfoComponent,
     SecretTerminalComponent,
     CommonModule
@@ -43,7 +44,7 @@ import { DataService } from './services/data.service';
       <router-outlet></router-outlet>
     </main>
     
-    <app-bottom-bar></app-bottom-bar>
+    <app-footer></app-footer>
     <app-bottom-info></app-bottom-info>
     
     <!-- Secret Terminal (Backtick × 3 to trigger) -->
@@ -53,7 +54,7 @@ import { DataService } from './services/data.service';
     .main-content {
       position: relative;
       z-index: 1;
-      min-height: 100vh;
+      flex: 1 0 auto;
     }
 
     @media (max-width: 768px) {

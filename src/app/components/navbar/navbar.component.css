@@ -22,16 +22,6 @@
   }
 }
 
-.copyright-text {
-  font-size: 0.75rem;
-  color: #64748b;
-  margin-left: 1rem;
-  font-weight: 500;
-  white-space: nowrap;
-  border-left: 1px solid rgba(100, 116, 139, 0.3);
-  padding-left: 1rem;
-}
-
 @keyframes slideDown {
   from { transform: translateY(-100%); }
   to { transform: translateY(0); }
@@ -323,10 +313,6 @@
     padding: 0 0.5rem;
     height: 60px;
     width: 100%;
-  }
-
-  .copyright-text {
-    display: none;
   }
 
   .logo {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -7,6 +7,7 @@ import { AdminService } from '../../../services/admin.service';
 import { openSafeExternalLink } from '../../../core/utils/safe-url';
 import { openFileSafely } from '../../../utils/safe-open';
 import { AnalyticsService } from '../../../core/services/analytics.service';
+import { SecurityPostureWidgetComponent } from '../../../components/security-posture-widget/security-posture-widget.component';
 
 interface SecurityCard {
   icon: string;
@@ -18,26 +19,43 @@ interface SecurityCard {
 @Component({
   selector: 'app-security-hero',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, SecurityPostureWidgetComponent],
   template: `
     <div class="sec-hero-container">
       <div class="hero-grid">
         <div class="hero-content">
           <div class="badge-cyber">
-            <i class="fas fa-shield-alt"></i> CYBERSECURITY RESEARCHER &amp; ANALYST
+            <i class="fas fa-shield-alt"></i> CYBERSECURITY STUDENT | INTERESTED IN SECURITY RESEARCH &amp; ANALYSIS
           </div>
           <h1 class="hero-title">
-            Keeping <span class="highlight-cyan">Websites &amp; Data</span> Safe, One Bug at a Time
+            Protecting Applications &amp; Infrastructure Through Continuous Learning, Securing Digital Assets, and Ethical Hacking. <br>
+            Keeping <span class="highlight-cyan">{{ currentTypedText() }}</span><span class="typing-cursor" aria-hidden="true">|</span> Safe, One Bug at a Time
           </h1>
-          <p class="hero-description">
-            Hi, I'm <strong class="text-white">Sumit Jaiswal</strong>. SOC Analyst, Cyber Security Analyst, and Cyber Security Intern at Redynox and Skill Set Go Edutech. Dedicated to offensive security, defensive system hardening, vulnerability research, secure databases &amp; backend mechanisms, and custom security analysis tooling.
-          </p>
+          <div class="hero-bio">
+            <p class="hero-description">
+              Hi, I'm <strong class="text-white">Sumit Jaiswal</strong>, a Cybersecurity Student and Security Enthusiast with hands-on experience in Security Operations (SOC), Vulnerability Assessment, and Security Research. As a Cyber Security Intern at <strong class="text-white">Redynox</strong> and <strong class="text-white">Skill Set Go Edutech</strong>, I focus on identifying vulnerabilities, analyzing threats, strengthening system defenses, and exploring secure backend and database practices.
+            </p>
+            <p class="hero-description hero-sub-desc">
+              Passionate about both Offensive and Defensive Security, I continuously build practical expertise across Web Application Security, System Hardening, and Threat Analysis through dedicated security labs, penetration testing environments, and real-world cybersecurity projects. My goal is to grow as a cybersecurity professional while helping engineer safer and more resilient digital systems.
+            </p>
+            <div class="focus-section">
+              <span class="focus-title"><i class="fas fa-crosshairs"></i> What I Enjoy Working On:</span>
+              <div class="focus-tags">
+                <span class="focus-tag"><i class="fas fa-shield-virus"></i> Vulnerability Assessment &amp; Penetration Testing (VAPT)</span>
+                <span class="focus-tag"><i class="fas fa-globe"></i> Web Application Security Testing</span>
+                <span class="focus-tag"><i class="fas fa-satellite-dish"></i> Security Monitoring &amp; Incident Analysis (SOC)</span>
+                <span class="focus-tag"><i class="fas fa-database"></i> Secure Database &amp; Backend Security</span>
+                <span class="focus-tag"><i class="fas fa-bug"></i> OWASP Top 10 Research</span>
+                <span class="focus-tag"><i class="fas fa-tools"></i> Security Automation &amp; Custom Tool Development</span>
+              </div>
+            </div>
+          </div>
           <div class="hero-actions">
             <a routerLink="/security/certifications" class="btn btn-cyber-primary">
-              <i class="fas fa-certificate"></i> View Certifications
+              <i class="fas fa-bug"></i> Security Projects &amp; Writeups
             </a>
             <a routerLink="/security/projects" class="btn btn-cyber-secondary">
-              <i class="fas fa-bug"></i> Security Projects &amp; Writeups
+              <i class="fas fa-certificate"></i> View Certifications
             </a>
             <a routerLink="/security/tools" class="btn btn-cyber-outline">
               <i class="fas fa-tools"></i> Security Tools
@@ -103,9 +121,18 @@ interface SecurityCard {
           </div>
         </div>
       </div>
+
+      <!-- Live Client & Edge Security Posture Verification -->
+      <div class="posture-section-wrapper">
+        <app-security-posture-widget></app-security-posture-widget>
+      </div>
     </div>
   `,
   styles: [`
+    .posture-section-wrapper {
+      margin-top: 3.5rem;
+      animation: fadeInUp 0.8s ease-out;
+    }
     .sec-hero-container {
       max-width: 1200px;
       margin: 0 auto;
@@ -159,12 +186,81 @@ interface SecurityCard {
       text-shadow: 0 0 20px rgba(0, 240, 255, 0.6), 0 0 40px rgba(0, 240, 255, 0.3);
       animation: cyanGlow 3s ease-in-out infinite;
     }
+    .typing-cursor {
+      display: inline-block;
+      color: #00f0ff;
+      font-weight: 300;
+      margin-left: 2px;
+      margin-right: 3px;
+      animation: cursorBlink 0.9s infinite;
+      vertical-align: baseline;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+    }
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .hero-bio {
+      margin-bottom: 1.6rem;
+    }
     .hero-description {
       font-size: 0.98rem;
-      line-height: 1.6;
+      line-height: 1.65;
       color: #94a3b8;
-      margin-bottom: 1.5rem;
+      margin-bottom: 0.85rem;
       font-family: system-ui, sans-serif;
+    }
+    .hero-sub-desc {
+      color: #cbd5e1;
+    }
+    .focus-section {
+      margin-top: 1.1rem;
+      padding: 1rem 1.1rem;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(0, 255, 102, 0.25);
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+    }
+    .focus-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #00ff66;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: system-ui, sans-serif;
+    }
+    .focus-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+    .focus-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      background: rgba(0, 240, 255, 0.07);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 20px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      font-family: system-ui, sans-serif;
+      transition: all 0.25s ease;
+    }
+    .focus-tag i {
+      color: #00f0ff;
+      font-size: 0.78rem;
+    }
+    .focus-tag:hover {
+      background: rgba(0, 240, 255, 0.16);
+      border-color: #00f0ff;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 10px rgba(0, 240, 255, 0.25);
     }
     .text-white { color: #ffffff; }
     .hero-actions {
@@ -523,13 +619,27 @@ interface SecurityCard {
     }
   `]
 })
-export class SecurityHeroComponent implements OnInit, AfterViewChecked {
+export class SecurityHeroComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChild('terminalBody') terminalBody!: ElementRef;
   @ViewChild('terminalInput') terminalInput!: ElementRef;
   @ViewChild('fileInput') fileInput!: ElementRef;
 
   resumeUrl: string | null = null;
   dropdownOpen = false;
+
+  // Typewriter effect phrases
+  words: string[] = [
+    'Websites & Data',
+    'Web Applications',
+    'Cloud & Networks',
+    'APIs & Databases',
+    'Digital Assets',
+    'Critical Systems'
+  ];
+  currentWordIndex = 0;
+  currentTypedText = signal('Websites & Data');
+  isDeleting = false;
+  private typingTimeout: any;
 
   currentInput = '';
   terminalHistory: string[] = [
@@ -570,6 +680,36 @@ export class SecurityHeroComponent implements OnInit, AfterViewChecked {
     this.dataService.resume$.subscribe(url => {
       this.resumeUrl = url;
     });
+    this.startTypewriter();
+  }
+
+  ngOnDestroy(): void {
+    if (this.typingTimeout) {
+      clearTimeout(this.typingTimeout);
+    }
+  }
+
+  private startTypewriter(): void {
+    const currentWord = this.words[this.currentWordIndex];
+    const text = this.currentTypedText();
+
+    let typingSpeed = this.isDeleting ? 40 : 85;
+
+    if (!this.isDeleting && text === currentWord) {
+      typingSpeed = 1800; // Pause after word completes
+      this.isDeleting = true;
+    } else if (this.isDeleting && text === '') {
+      this.isDeleting = false;
+      this.currentWordIndex = (this.currentWordIndex + 1) % this.words.length;
+      typingSpeed = 350; // Pause before starting next word
+    } else {
+      const nextText = this.isDeleting
+        ? currentWord.substring(0, text.length - 1)
+        : currentWord.substring(0, text.length + 1);
+      this.currentTypedText.set(nextText);
+    }
+
+    this.typingTimeout = setTimeout(() => this.startTypewriter(), typingSpeed);
   }
 
   ngAfterViewChecked(): void {

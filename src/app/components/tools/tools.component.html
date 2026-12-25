@@ -1,74 +1,279 @@
 <div class="page-content tools-page">
   <div class="container">
-    <div class="header">
-      <h1 class="section-title">Security Tools</h1>
-      <button *adminOnly (click)="toggleAddForm()" class="btn btn-primary add-btn">
-        <i class="fas" [class.fa-plus]="!showAddForm" [class.fa-times]="showAddForm"></i>
-        {{ showAddForm ? 'Cancel' : 'Add Tool' }}
+    
+    <!-- Hero / Section Header -->
+    <div class="tools-hero">
+      <div class="terminal-badge">
+        <span class="pulse-dot"></span>
+        <span class="badge-text">// CYBERSECURITY WEAPONRY & TOOLSET</span>
+      </div>
+      <h1 class="section-title">
+        Security Tools & Technical Arsenal
+      </h1>
+      <p class="section-subtitle">
+        Hands-on offensive, defensive, and analysis tools utilized for penetration testing, network packet inspection, vulnerability exploitation, and security posture auditing.
+      </p>
+
+      <!-- Stats Counters Bar -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-number">{{ totalToolsCount }}+</span>
+          <span class="stat-label">Core Tools</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">5</span>
+          <span class="stat-label">Security Domains</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Hands-On Tested</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number status-active">ACTIVE</span>
+          <span class="stat-label">Audit Readiness</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Action Controls -->
+    <div class="controls-wrapper">
+      <div class="category-tabs">
+        <button 
+          class="tab-btn" 
+          [class.active]="selectedCategory() === 'all'" 
+          (click)="setCategory('all')">
+          <i class="fas fa-th-large"></i> All Tools ({{ totalToolsCount }})
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="selectedCategory() === 'web'" 
+          (click)="setCategory('web')">
+          <i class="fas fa-globe-americas"></i> Web Pentest
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="selectedCategory() === 'network'" 
+          (click)="setCategory('network')">
+          <i class="fas fa-network-wired"></i> Network & Recon
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="selectedCategory() === 'exploit'" 
+          (click)="setCategory('exploit')">
+          <i class="fas fa-skull-crossbones"></i> Exploitation
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="selectedCategory() === 'password'" 
+          (click)="setCategory('password')">
+          <i class="fas fa-key"></i> Password Auditing
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="selectedCategory() === 'analysis'" 
+          (click)="setCategory('analysis')">
+          <i class="fas fa-shield-virus"></i> Monitoring / SIEM
+        </button>
+      </div>
+
+      <div class="search-and-admin">
+        <div class="search-box">
+          <i class="fas fa-search search-icon"></i>
+          <input 
+            type="text" 
+            placeholder="Search tools (e.g. zap, wireshark, nmap, sqlmap)..." 
+            [ngModel]="searchQuery()" 
+            (ngModelChange)="searchQuery.set($event)">
+          <button 
+            *ngIf="searchQuery()" 
+            class="clear-search-btn" 
+            (click)="searchQuery.set('')"
+            title="Clear Search">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- Admin Add Tool Trigger -->
+        <button *adminOnly (click)="toggleAddForm()" class="btn btn-primary add-btn">
+          <i class="fas" [class.fa-plus]="!showAddForm" [class.fa-times]="showAddForm"></i>
+          {{ showAddForm ? 'Close' : 'Add Custom Tool' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Add Form (Visible only to authenticated admin) -->
+    <div class="add-form-container" *ngIf="showAddForm">
+      <div class="card form-card">
+        <h3><i class="fas fa-plus-circle"></i> Add Custom / In-House Security Tool</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tool Name</label>
+            <input type="text" [(ngModel)]="newTool.name" placeholder="e.g., Custom Subdomain Brute-forcer">
+          </div>
+          <div class="form-group">
+            <label>FontAwesome Icon Class</label>
+            <input type="text" [(ngModel)]="newTool.icon" placeholder="e.g., fas fa-terminal">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description & Capabilities</label>
+          <textarea [(ngModel)]="newTool.description" rows="3" placeholder="Explain what the tool does..."></textarea>
+        </div>
+        <div class="form-group-inline">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="newTool.isSelfMade"> 
+            <span>Self-Authored / Custom Tool</span>
+          </label>
+        </div>
+        
+        <div *ngIf="newTool.isSelfMade" class="self-made-fields">
+          <div class="form-group">
+            <label>Repository / Preview Link</label>
+            <input type="text" [(ngModel)]="newTool.previewLink" placeholder="https://github.com/...">
+          </div>
+          <div class="form-group">
+            <label>Workspace / Folder Path Reference</label>
+            <input type="text" [(ngModel)]="newTool.folderPath" placeholder="tools/offensive/sub-scanner">
+          </div>
+        </div>
+
+        <button (click)="addTool()" class="btn btn-primary submit-btn">
+          <i class="fas fa-save"></i> Save Tool to Arsenal
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty Search State -->
+    <div *ngIf="filteredCategories().length === 0" class="no-results-state">
+      <i class="fas fa-search-minus empty-icon"></i>
+      <h3>No security tools found matching "{{ searchQuery() }}"</h3>
+      <p>Try searching for tools like <strong>OWASP ZAP</strong>, <strong>Wireshark</strong>, <strong>Nmap</strong>, <strong>SQLmap</strong>, or <strong>Burp Suite</strong>.</p>
+      <button class="btn btn-outline" (click)="searchQuery.set(''); setCategory('all')">
+        <i class="fas fa-redo"></i> Reset Filters
       </button>
     </div>
 
-    <!-- Add Form -->
-    <div class="add-form-container" *ngIf="showAddForm">
-      <div class="card form-card">
-        <h3>New Tool</h3>
-        <div class="form-group">
-          <label>Tool Name</label>
-          <input type="text" [(ngModel)]="newTool.name">
-        </div>
-        <div class="form-group">
-          <label>Description</label>
-          <textarea [(ngModel)]="newTool.description"></textarea>
-        </div>
-        <div class="form-group">
-            <label>FontAwesome Icon Class</label>
-            <input type="text" [(ngModel)]="newTool.icon" placeholder="e.g., fas fa-shield-alt">
-        </div>
-        <div class="form-group-inline">
-          <label><input type="checkbox" [(ngModel)]="newTool.isSelfMade"> Self Made Tool?</label>
-        </div>
+    <!-- Tool Categories (Modeled just like Tech Skills with Rich Cyber Enhancements) -->
+    <div class="categories-list">
+      <section 
+        class="category-section" 
+        *ngFor="let group of filteredCategories()">
         
-        <div *ngIf="newTool.isSelfMade">
-            <div class="form-group">
-                <label>Preview Link / GitHub Link</label>
-                <input type="text" [(ngModel)]="newTool.previewLink">
+        <div class="category-header">
+          <div class="category-title-wrap">
+            <div class="cat-icon-box">
+              <i [class]="group.icon"></i>
             </div>
-            <div class="form-group">
-                <label>Folder Path / Source Reference</label>
-                <input type="text" [(ngModel)]="newTool.folderPath">
+            <div>
+              <h2 class="category-title">{{ group.title }}</h2>
+              <p class="category-desc">{{ group.description }}</p>
             </div>
+          </div>
+          <span class="tool-count-badge">{{ group.tools.length }} {{ group.tools.length === 1 ? 'Tool' : 'Tools' }}</span>
         </div>
 
-        <button (click)="addTool()" class="btn btn-primary submit-btn">Save Tool</button>
-      </div>
-    </div>
+        <!-- Tools Grid for this Category -->
+        <div class="tools-grid">
+          <div 
+            class="tool-card" 
+            *ngFor="let tool of group.tools"
+            [attr.data-tool-id]="tool.id">
+            
+            <div class="tool-card-top">
+              <div class="tool-icon-wrap">
+                <i [class]="tool.icon"></i>
+              </div>
+              <div class="tool-level-badge" [class.expert]="tool.level >= 90">
+                <span class="level-tag">{{ tool.levelLabel }}</span>
+                <span class="level-percent">{{ tool.level }}%</span>
+              </div>
+            </div>
 
-    <div class="tools-grid">
-      <div *ngIf="(tools$ | async)?.length === 0" class="empty-state">
-        <p>Coming soon...</p>
-      </div>
-      <div class="tool-card" *ngFor="let tool of tools$ | async" [class.self-made]="tool.isSelfMade">
-        <div class="tool-header">
-            <i [class]="tool.icon || 'fas fa-tools'"></i>
-            <span class="badge" *ngIf="tool.isSelfMade">Self Made</span>
-        </div>
-        <div class="tool-info">
-          <h3>{{ tool.name }}</h3>
-          <p>{{ tool.description }}</p>
-          
-          <div class="tool-meta" *ngIf="tool.isSelfMade">
-              <a *ngIf="tool.previewLink" [href]="tool.previewLink" target="_blank" rel="noopener noreferrer" class="meta-link">
-                  <i class="fas fa-external-link-alt"></i> Preview
-              </a>
-              <span *ngIf="tool.folderPath" class="meta-path">
-                  <i class="fas fa-folder"></i> {{ tool.folderPath }}
-              </span>
+            <div class="tool-card-body">
+              <h3 class="tool-name">{{ tool.name }}</h3>
+              <span class="tool-subtitle">{{ tool.subtitle }}</span>
+
+              <!-- Skill / Mastery Progress Bar (Just like Tech Skills) -->
+              <div class="progress-container">
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar" [style.width.%]="tool.level"></div>
+                </div>
+              </div>
+
+              <p class="tool-desc">{{ tool.description }}</p>
+
+              <!-- Use Case Highlight -->
+              <div class="use-case-box">
+                <i class="fas fa-crosshairs target-icon"></i>
+                <span><strong>Key Audit:</strong> {{ tool.useCase }}</span>
+              </div>
+
+              <!-- Tags / Features -->
+              <div class="tool-tags">
+                <span class="tag-pill" *ngFor="let tag of tool.tags">#{{ tag }}</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="tool-actions" *adminOnly>
-          <button (click)="deleteTool(tool.id)" class="delete-btn"><i class="fas fa-trash"></i></button>
+      </section>
+    </div>
+
+    <!-- Custom / User-Added Tools Section from Firestore (if present) -->
+    <section class="category-section custom-tools-section" *ngIf="(tools$ | async)?.length">
+      <div class="category-header">
+        <div class="category-title-wrap">
+          <div class="cat-icon-box custom-icon-box">
+            <i class="fas fa-code-branch"></i>
+          </div>
+          <div>
+            <h2 class="category-title">Custom & In-House Security Utilities</h2>
+            <p class="category-desc">Self-authored automation scripts, custom penetration testing modules, and proprietary security tools.</p>
+          </div>
+        </div>
+        <span class="tool-count-badge">{{ (tools$ | async)?.length }} Custom</span>
+      </div>
+
+      <div class="tools-grid">
+        <div 
+          class="tool-card custom-tool-card" 
+          *ngFor="let ctool of tools$ | async">
+          
+          <div class="tool-card-top">
+            <div class="tool-icon-wrap">
+              <i [class]="ctool.icon || 'fas fa-tools'"></i>
+            </div>
+            <span class="badge-selfmade" *ngIf="ctool.isSelfMade">
+              <i class="fas fa-check-shield"></i> Custom Built
+            </span>
+          </div>
+
+          <div class="tool-card-body">
+            <h3 class="tool-name">{{ ctool.name }}</h3>
+            <p class="tool-desc">{{ ctool.description }}</p>
+
+            <div class="tool-links-row" *ngIf="ctool.previewLink || ctool.folderPath">
+              <a 
+                *ngIf="ctool.previewLink" 
+                [href]="ctool.previewLink" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                class="tool-btn-link">
+                <i class="fab fa-github"></i> Source Code
+              </a>
+              <span *ngIf="ctool.folderPath" class="path-badge">
+                <i class="fas fa-folder"></i> {{ ctool.folderPath }}
+              </span>
+            </div>
+          </div>
+
+          <div class="tool-actions" *adminOnly>
+            <button (click)="deleteTool(ctool.id)" class="delete-btn" title="Delete custom tool">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
+
   </div>
 </div>

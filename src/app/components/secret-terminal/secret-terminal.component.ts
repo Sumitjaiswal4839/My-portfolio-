@@ -45,6 +45,11 @@ export class SecretTerminalComponent implements OnInit, OnDestroy {
     this.showPassword = !this.showPassword;
   }
 
+  // Brute-force lockout — max 5 failed attempts, 10-minute cooldown
+  private loginAttempts = 0;
+  private readonly MAX_ATTEMPTS = 5;
+  private lockoutUntil = 0;
+
   // Key sequence tracker: backtick pressed 3 times rapidly
   private keySequence: string[] = [];
   private sequenceTimeout: any;
@@ -88,6 +93,12 @@ export class SecretTerminalComponent implements OnInit, OnDestroy {
   }
 
   openTerminal(): void {
+    // Refuse to open if the terminal is locked out
+    if (Date.now() < this.lockoutUntil) {
+      const minutesLeft = Math.ceil((this.lockoutUntil - Date.now()) / 60000);
+      console.warn(`[SecretTerminal] Locked out for ${minutesLeft} more minute(s).`);
+      return;
+    }
     this.isOpen = true;
     this.pendingEmail = '';
     this.lines = [
@@ -202,14 +213,25 @@ export class SecretTerminalComponent implements OnInit, OnDestroy {
 
   private handleLoginResult(success: boolean): void {
     if (success) {
+      // Reset lockout on successful login
+      this.loginAttempts = 0;
+      this.lockoutUntil = 0;
       this.lines.push({ text: '', type: 'output' });
       this.lines.push({ text: '✔  Access granted. Welcome back, Administrator.', type: 'success' });
       this.lines.push({ text: '   Admin controls and editing capabilities enabled.', type: 'success' });
       this.lines.push({ text: '', type: 'output' });
       this.lines.push({ text: 'Type "exit" to close terminal or "help" for commands.', type: 'output' });
     } else {
-      this.lines.push({ text: `✘  Access denied. Authentication failed or missing admin claim.`, type: 'error' });
-      this.lines.push({ text: 'Enter admin email to try again:', type: 'output' });
+      this.loginAttempts++;
+      const remaining = this.MAX_ATTEMPTS - this.loginAttempts;
+      if (this.loginAttempts >= this.MAX_ATTEMPTS) {
+        this.lockoutUntil = Date.now() + 10 * 60 * 1000; // 10-minute lockout
+        this.lines.push({ text: '✘  Too many failed attempts. Terminal locked for 10 minutes.', type: 'error' });
+        setTimeout(() => this.closeTerminal(), 2000);
+      } else {
+        this.lines.push({ text: `✘  Access denied. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`, type: 'error' });
+        this.lines.push({ text: 'Enter admin email to try again:', type: 'output' });
+      }
     }
   }
 }

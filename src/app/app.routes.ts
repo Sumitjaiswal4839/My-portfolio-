@@ -39,5 +39,14 @@ export const routes: Routes = [
     path: 'project/:id',
     loadComponent: () => import('./components/project-detail/project-detail.component').then(m => m.ProjectDetailComponent)
   },
+  {
+    path: 'security-policy',
+    loadComponent: () => import('./components/responsible-disclosure/responsible-disclosure.component').then(m => m.ResponsibleDisclosureComponent)
+  },
+  {
+    path: 'responsible-disclosure',
+    redirectTo: 'security-policy',
+    pathMatch: 'full'
+  },
   { path: '**', redirectTo: '' }
 ];

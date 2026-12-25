@@ -41,11 +41,26 @@ test.describe('Portfolio Security & E2E Test Suite', () => {
     page.on('console', (m) => {
       if (/Content Security Policy/i.test(m.text())) violations.push(m.text());
     });
-    for (const route of ['/', '/security', '/sde', '/contact', '/links']) {
+    for (const route of ['/', '/security', '/sde', '/contact', '/links', '/security-policy']) {
       await page.goto(route, { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
     }
     expect(violations).toEqual([]);
+  });
+
+  test('Live Security Posture widget renders with dynamic checks in footer', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const postureCard = page.locator('#security-posture-widget');
+    await expect(postureCard).toBeVisible();
+    await expect(postureCard.getByText(/Live Security Posture/i)).toBeVisible();
+    await expect(postureCard.locator('.codeql-badge-img')).toBeVisible();
+  });
+
+  test('Responsible disclosure page loads with RFC 9116 link and reporting channels', async ({ page }) => {
+    await page.goto('/security-policy', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1')).toContainText(/Responsible Disclosure/i);
+    await expect(page.getByRole('heading', { name: /Safe Harbor/i })).toBeVisible();
+    await expect(page.locator('a[href*="security.txt"]').first()).toBeVisible();
   });
 
 });

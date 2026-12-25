@@ -1,21 +1,72 @@
 name: CI
+
 on:
-  push: { branches: [main] }
+  push:
+    branches: [main]
   pull_request:
-permissions: { contents: read }
+
+# Principle of least privilege — only the exact permissions each job needs
+permissions:
+  contents: read
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
+
+    # Cap total job runtime — prevents runaway minutes if a step hangs
+    timeout-minutes: 20
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
-        continue-on-error: true
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --project=chromium
-      - if: failure()
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Clean install — reproducible, honours package-lock.json exactly
+      - name: Install dependencies
+        run: npm ci
+
+      # Fail CI on HIGH or CRITICAL vulnerabilities in production deps.
+      # continue-on-error removed — this should block the build.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      # Production build — catches compile errors and budget violations
+      - name: Build (production)
+        run: npm run build
+        env:
+          # Inject Firebase config from repository secrets so keys never
+          # live in source code. See docs/SECRETS.md for setup instructions.
+          NG_APP_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          NG_APP_FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+          NG_APP_FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          NG_APP_FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+          NG_APP_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          NG_APP_FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          NG_APP_RECAPTCHA_SITE_KEY: ${{ secrets.RECAPTCHA_SITE_KEY }}
+
+      # Install only the Chromium browser (fastest on CI — saves ~400 MB)
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Run E2E tests — the webServer block in playwright.config.ts handles
+      # starting ng serve, so no manual start step is needed here.
+      - name: Run Playwright E2E (Chromium)
+        run: npx playwright test --project=chromium
+        env:
+          CI: true
+
+      # Upload the HTML report on any failure so it's downloadable from the
+      # GitHub Actions run summary page.
+      - name: Upload Playwright report
+        if: failure()
         uses: actions/upload-artifact@v4
-        with: { name: playwright-report, path: playwright-report/ }
+        with:
+          name: playwright-report
+          path: playwright-report/
+          # Keep artifacts for 7 days (default is 90 — no need to hold that long)
+          retention-days: 7

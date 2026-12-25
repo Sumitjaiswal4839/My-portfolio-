@@ -1,16 +1,46 @@
 name: CodeQL
+
 on:
-  push: { branches: [main] }
+  push:
+    branches: [main]
   pull_request:
-  schedule: [{ cron: '0 3 * * 1' }]
+  # Weekly scan every Monday at 03:00 UTC
+  schedule:
+    - cron: '0 3 * * 1'
+
+# Minimum permissions for CodeQL to work
 permissions:
   contents: read
   security-events: write
+  # Required to post findings on pull requests
+  pull-requests: read
+
 jobs:
   analyze:
+    name: Analyze (javascript-typescript)
     runs-on: ubuntu-latest
+
+    # Cap runtime — CodeQL on a small TS project should finish well under 30 min
+    timeout-minutes: 30
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
-        with: { languages: javascript-typescript }
-      - uses: github/codeql-action/analyze@v3
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          # Full history lets CodeQL trace code flow across commits
+          fetch-depth: 0
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          # Explicitly opt into the latest query suite (security-and-quality)
+          # instead of the default (security-extended) for broader coverage
+          queries: security-and-quality
+
+      # No manual build step needed for JavaScript/TypeScript — CodeQL auto-builds
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          # Category makes it easy to filter results in the Security tab
+          category: '/language:javascript-typescript'

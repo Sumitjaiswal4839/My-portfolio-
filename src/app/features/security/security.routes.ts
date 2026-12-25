@@ -22,6 +22,10 @@ export const SECURITY_ROUTES: Routes = [
     loadComponent: () => import('../../components/tools/tools.component').then(m => m.ToolsComponent)
   },
   {
+    path: 'skills',
+    loadComponent: () => import('../../components/tools/tools.component').then(m => m.ToolsComponent)
+  },
+  {
     path: 'experience',
     loadComponent: () => import('../../components/experience/experience.component').then(m => m.ExperienceComponent)
   },

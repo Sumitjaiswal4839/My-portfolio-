@@ -61,6 +61,9 @@
       <a routerLink="/links" (click)="closeMenu()">
         <i class="fas fa-link"></i> Resources
       </a>
+      <a routerLink="/security-policy" (click)="closeMenu()">
+        <i class="fas fa-shield-virus"></i> Security Policy
+      </a>
       <div class="mobile-menu-divider"></div>
       <a *ngIf="modeService.currentMode() === 'sde'" routerLink="/sde/projects" (click)="closeMenu()">
         <i class="fas fa-project-diagram"></i> SDE Projects

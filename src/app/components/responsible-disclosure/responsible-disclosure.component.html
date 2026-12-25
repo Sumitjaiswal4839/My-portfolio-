@@ -1,0 +1,267 @@
+<div class="disclosure-page">
+  <div class="disclosure-container">
+
+    <!-- Header Section -->
+    <header class="page-header">
+      <div class="shield-badge">
+        <i class="fas fa-shield-virus"></i>
+      </div>
+      <span class="section-tag">Vulnerability Disclosure Program</span>
+      <h1 class="main-title">Responsible Disclosure & Security Policy</h1>
+      <p class="subtitle">
+        Security is a continuous, collective journey. We welcome responsible security researchers, ethical hackers, and bug hunters to help us discover, triage, and remediate vulnerabilities safely.
+      </p>
+      
+      <!-- Standards Banner -->
+      <div class="security-txt-banner">
+        <div class="banner-left">
+          <i class="fas fa-file-code"></i>
+          <div>
+            <strong>RFC 9116 Compliant</strong>
+            <p>Machine-readable security metadata available at <code>/.well-known/security.txt</code></p>
+          </div>
+        </div>
+        <a [href]="securityTxtUrl" target="_blank" class="btn-security-txt">
+          <i class="fas fa-external-link-alt"></i> View security.txt
+        </a>
+      </div>
+    </header>
+
+    <!-- Safe Harbor Commitment -->
+    <section class="policy-section card">
+      <div class="section-heading">
+        <i class="fas fa-handshake-angle heading-icon"></i>
+        <h2>Safe Harbor & Legal Protection</h2>
+      </div>
+      <p class="section-intro">
+        If you conduct vulnerability research and report issues in accordance with this policy, we consider your actions to be <strong>authorized, ethical, and protected under Safe Harbor</strong>.
+      </p>
+      <div class="pledge-grid">
+        <div class="pledge-card">
+          <i class="fas fa-scale-balanced pledge-icon"></i>
+          <h4>No Legal Action</h4>
+          <p>We will not pursue civil litigation or initiate law enforcement complaints against good-faith security researchers.</p>
+        </div>
+        <div class="pledge-card">
+          <i class="fas fa-user-shield pledge-icon"></i>
+          <h4>Collaboration</h4>
+          <p>We work with you to understand, reproduce, and remediate the issue promptly and give full credit for your work.</p>
+        </div>
+        <div class="pledge-card">
+          <i class="fas fa-bullhorn pledge-icon"></i>
+          <h4>Coordinated Disclosure</h4>
+          <p>You are free to publish your findings publicly after we mutually confirm that an effective patch is live in production.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scope Matrix -->
+    <section class="policy-section card">
+      <div class="section-heading">
+        <i class="fas fa-bullseye heading-icon"></i>
+        <h2>Scope of Research</h2>
+      </div>
+      
+      <div class="scope-columns">
+        <!-- In-Scope -->
+        <div class="scope-box in-scope">
+          <div class="scope-header">
+            <i class="fas fa-circle-check scope-icon"></i>
+            <h3>In-Scope Assets & Findings</h3>
+          </div>
+          <ul class="scope-list">
+            <li>
+              <strong>Primary Domain:</strong> <code>https://sumit-jaiswal-portfolio.netlify.app/</code>
+            </li>
+            <li>
+              <strong>Client-Side Vulnerabilities:</strong> Cross-Site Scripting (Stored/Reflected XSS), CSP Bypass, Clickjacking, DOM Cloaking.
+            </li>
+            <li>
+              <strong>Access Control & Authorization:</strong> Firestore Security Rules bypass, unauthorized Admin claims elevation, Broken Object Level Authorization (BOLA).
+            </li>
+            <li>
+              <strong>Authentication & Tokens:</strong> Firebase Auth session fixation, token handling flaws, sensitive storage leakage.
+            </li>
+            <li>
+              <strong>Data Integrity:</strong> File upload tampering, path traversal, API injection vectors.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Out-of-Scope -->
+        <div class="scope-box out-of-scope">
+          <div class="scope-header">
+            <i class="fas fa-circle-xmark scope-icon"></i>
+            <h3>Out-of-Scope Activities</h3>
+          </div>
+          <ul class="scope-list">
+            <li>
+              <strong>Denial of Service (DoS/DDoS):</strong> Volumetric traffic flooding, network stress tests, or degrading uptime.
+            </li>
+            <li>
+              <strong>Social Engineering:</strong> Phishing, spear-phishing, or pretexting directed at the domain owner or visitors.
+            </li>
+            <li>
+              <strong>Spam & Brute Force:</strong> High-volume automated contact form submission spam without showing architectural flaw.
+            </li>
+            <li>
+              <strong>Infrastructure Outages:</strong> Direct attacks against Netlify or Google Cloud infrastructure beyond this project scope.
+            </li>
+            <li>
+              <strong>Data Destruction:</strong> Deleting existing production database documents or corrupting state intentionally.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Report -->
+    <section class="policy-section card">
+      <div class="section-heading">
+        <i class="fas fa-paper-plane heading-icon"></i>
+        <h2>How to Submit a Vulnerability Report</h2>
+      </div>
+
+      <p class="section-intro">
+        Please <strong>do not</strong> disclose vulnerabilities via public GitHub issues or public social media posts prior to a patch. Use either of our two private communication channels:
+      </p>
+
+      <div class="reporting-channels">
+        <!-- Channel 1: GitHub Advisory -->
+        <div class="channel-card primary-channel">
+          <div class="channel-badge">Recommended Channel</div>
+          <div class="channel-icon-wrap">
+            <i class="fab fa-github"></i>
+          </div>
+          <h3>GitHub Security Advisory</h3>
+          <p>
+            Submit an encrypted, confidential security report directly through our repository's private security advisory portal.
+          </p>
+          <a [href]="advisoryUrl" target="_blank" rel="noopener noreferrer" class="btn btn-cyber-primary">
+            <i class="fas fa-lock"></i> Open Private Security Advisory
+          </a>
+        </div>
+
+        <!-- Channel 2: Direct Security Email -->
+        <div class="channel-card">
+          <div class="channel-badge secondary">Encrypted Email</div>
+          <div class="channel-icon-wrap">
+            <i class="fas fa-envelope-shield"></i>
+          </div>
+          <h3>Email Vulnerability Desk</h3>
+          <p>
+            Send detailed reports directly to our primary security contact.
+          </p>
+          <div class="email-copy-box">
+            <code>{{ securityEmail }}</code>
+            <button type="button" class="btn-copy" (click)="copyEmail()" title="Copy email address">
+              <i [class]="emailCopied() ? 'fas fa-check text-green' : 'fas fa-copy'"></i>
+              <span>{{ emailCopied() ? 'Copied!' : 'Copy' }}</span>
+            </button>
+          </div>
+          <span class="subject-hint">Suggested Subject: <code>[SECURITY VULNERABILITY] CyberSec Portfolio - &lt;Component&gt;</code></span>
+        </div>
+      </div>
+
+      <!-- Report Submission Checklist -->
+      <div class="report-checklist">
+        <h4><i class="fas fa-list-check"></i> What to Include in Your Report:</h4>
+        <div class="checklist-grid">
+          <div class="check-item">
+            <i class="fas fa-check"></i>
+            <span>Clear description of the vulnerability and its potential impact.</span>
+          </div>
+          <div class="check-item">
+            <i class="fas fa-check"></i>
+            <span>Step-by-step reproduction guide with URLs, parameters, and payload samples.</span>
+          </div>
+          <div class="check-item">
+            <i class="fas fa-check"></i>
+            <span>Proof of Concept (PoC) screenshots, HTTP logs, or script (non-destructive).</span>
+          </div>
+          <div class="check-item">
+            <i class="fas fa-check"></i>
+            <span>Recommended mitigation or code-level remediation suggestions (if available).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Response SLA / Timeline -->
+    <section class="policy-section card">
+      <div class="section-heading">
+        <i class="fas fa-clock-rotate-left heading-icon"></i>
+        <h2>Response SLA & Remediation Timeline</h2>
+      </div>
+
+      <div class="timeline-stepper">
+        <div class="timeline-step">
+          <div class="step-marker">
+            <span class="step-num">1</span>
+          </div>
+          <div class="step-content">
+            <h4>Initial Acknowledgment</h4>
+            <div class="step-time"><i class="fas fa-stopwatch"></i> Within 24 - 48 Hours</div>
+            <p>Receipt of your report is acknowledged, and a private tracking thread is opened.</p>
+          </div>
+        </div>
+
+        <div class="timeline-step">
+          <div class="step-marker">
+            <span class="step-num">2</span>
+          </div>
+          <div class="step-content">
+            <h4>Triage & Reproduction</h4>
+            <div class="step-time"><i class="fas fa-stopwatch"></i> Within 72 Hours</div>
+            <p>The reported issue is verified in staging, severity rated (CVSS v3.1), and prioritized.</p>
+          </div>
+        </div>
+
+        <div class="timeline-step">
+          <div class="step-marker">
+            <span class="step-num">3</span>
+          </div>
+          <div class="step-content">
+            <h4>Fix & Patch Release</h4>
+            <div class="step-time"><i class="fas fa-stopwatch"></i> High/Critical: &lt; 7 Days</div>
+            <p>Remediation is built, verified via automated Playwright + CodeQL pipelines, and deployed.</p>
+          </div>
+        </div>
+
+        <div class="timeline-step">
+          <div class="step-marker">
+            <span class="step-num">4</span>
+          </div>
+          <div class="step-content">
+            <h4>Public Credit & Disclosure</h4>
+            <div class="step-time"><i class="fas fa-stopwatch"></i> Coordinated</div>
+            <p>Your name/handle is credited on the Hall of Fame, and public disclosure is coordinated.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hall of Fame / Security Credits -->
+    <section class="policy-section card hall-of-fame-section">
+      <div class="section-heading">
+        <i class="fas fa-trophy heading-icon gold"></i>
+        <h2>Security Hall of Fame & Acknowledgments</h2>
+      </div>
+      <p class="section-intro">
+        We extend heartfelt gratitude to the ethical researchers who have responsibly reported vulnerabilities and helped strengthen this portfolio:
+      </p>
+
+      <div class="hof-box">
+        <div class="hof-empty">
+          <i class="fas fa-user-ninja hof-empty-icon"></i>
+          <h4>Be the First Ethical Hacker Recognized!</h4>
+          <p>Discovered a vulnerability? Follow our responsible disclosure guidelines above, and your name, profile, and contribution will be proudly honored here.</p>
+          <a [href]="advisoryUrl" target="_blank" class="btn btn-outline-cyber">
+            <i class="fas fa-bug"></i> Submit First Report
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

@@ -108,22 +108,24 @@ export class SkillsComponent implements OnInit, AfterViewInit {
       icon: 'fas fa-tools',
       title: 'Security & Assessment Tools',
       skills: [
-        { icon: 'fas fa-network-wired', name: 'Nmap Port Scanner', level: 90, isCyber: true },
-        { icon: 'fas fa-chart-line', name: 'Wireshark Packet Analysis', level: 88, isCyber: true },
-        { icon: 'fas fa-bug', name: 'Burp Suite (Web Pentest)', level: 82, isCyber: true },
-        { icon: 'fas fa-shield-alt', name: 'Metasploit Framework', level: 80, isCyber: true },
-        { icon: 'fas fa-search', name: 'Splunk & SIEM Log Analysis', level: 80, isCyber: true }
+        { icon: 'fas fa-bug', name: 'Burp Suite (Web Pentest)', level: 94, isCyber: true },
+        { icon: 'fas fa-bolt', name: 'OWASP ZAP Scanner', level: 88, isCyber: true },
+        { icon: 'fas fa-network-wired', name: 'Nmap Port Scanner & NSE', level: 95, isCyber: true },
+        { icon: 'fas fa-chart-line', name: 'Wireshark Packet Analysis', level: 90, isCyber: true },
+        { icon: 'fas fa-database', name: 'SQLmap (DB Exploitation)', level: 92, isCyber: true },
+        { icon: 'fas fa-shield-alt', name: 'Metasploit Framework', level: 86, isCyber: true },
+        { icon: 'fas fa-search', name: 'Splunk & SIEM Log Analysis', level: 82, isCyber: true }
       ]
     },
     {
       icon: 'fas fa-shield-alt',
       title: 'Security Domains & Offensive Security',
       skills: [
-        { icon: 'fas fa-user-secret', name: 'Web Penetration Testing', level: 88, isCyber: true },
+        { icon: 'fas fa-user-secret', name: 'Web Penetration Testing', level: 92, isCyber: true },
         { icon: 'fas fa-virus-slash', name: 'Malware Analysis & Triage', level: 80, isCyber: true },
-        { icon: 'fas fa-network-wired', name: 'Network Defense & Firewalls', level: 85, isCyber: true },
-        { icon: 'fas fa-fingerprint', name: 'Digital Forensics', level: 78, isCyber: true },
-        { icon: 'fas fa-server', name: 'Linux / Windows Hardening', level: 82, isCyber: true }
+        { icon: 'fas fa-network-wired', name: 'Network Defense & Firewalls', level: 88, isCyber: true },
+        { icon: 'fas fa-fingerprint', name: 'Digital Forensics', level: 82, isCyber: true },
+        { icon: 'fas fa-server', name: 'Linux / Windows Hardening', level: 85, isCyber: true }
       ]
     }
   ];
